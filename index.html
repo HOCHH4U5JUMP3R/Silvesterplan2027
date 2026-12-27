@@ -399,7 +399,7 @@ const zahl=s=>{s=String(s).replace(/[€\s]/g,'');if(s.includes(','))s=s.replace
 
 // ---- Bedienung
 let danach=null,neuP='p1';
-const werMalen=()=>{$('werb').innerHTML=P.map(p=>`<button data-p="${p}" aria-pressed="${p==me}">${S.people[p]?.name?esc(nm(p)):'Neuer Name'}</button>`).join('')};
+const werMalen=()=>{if(!window.claude&&!P.some(p=>S.people[p]?.name)){$('werb').innerHTML='<p>Euer Plan wird geladen. Das dauert ein paar Sekunden.</p>';return}$('werb').innerHTML=P.map(p=>`<button data-p="${p}" aria-pressed="${p==me}">${S.people[p]?.name?esc(nm(p)):'Neuer Name'}</button>`).join('')};
 function wersein(f){danach=f||null;$('nl').hidden=$('nok').hidden=true;werMalen();$('wer').showModal()}
 function bin(p){me=p;ls('sp-me',p);$('wer').close();liste();kassen();const f=danach;danach=null;f?.()}
 $('werb').onclick=e=>{const p=e.target.dataset.p;if(!p)return;if(!S.people[p]?.name){neuP=p;$('nl').hidden=$('nok').hidden=false;$('nn').focus()}else bin(p)};
