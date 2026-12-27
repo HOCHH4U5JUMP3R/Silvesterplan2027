@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Silvesterplan</title>
+<meta name="claude:search" content="Gemeinsamer Einkaufsplaner für Silvesterfeuerwerk. Bis zu drei Personen stimmen über Batterien und Verbünde ab, tragen Stückzahlen ein, teilen teure Artikel, planen ihr Budget und haken die Einkaufsliste pro Laden ab. Rot-weiß wie ein Feuerwerksprospekt, mit Nachthimmel-Skizzen und Videolinks. Auch: Einkaufsliste, Budgetplaner, Gruppenkasse.">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0c0e);--ink:light-dark(#1d1012,#fbeeee);--mut:light-dark(#6a565a,#c9aeb1);--line:light-dark(#e6d8da,#4a2a2e);--soft:light-dark(#fbf1f2,#2a1417);--red:#c4122b;--rt:light-dark(#b50f26,#ff8a94);--night:#120b1f;--gelb:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,Arial,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input,textarea{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:6px 12px}
+button{cursor:pointer;font-weight:600}input,select,textarea{width:100%}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+[aria-pressed=true],.go{background:var(--red);color:#fff;border-color:var(--red)}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.1;font-weight:850;font-stretch:115%}
+a{color:var(--rt)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.spalten{display:grid;grid-template-columns:38px 1fr auto;gap:10px;font-size:13px;color:var(--mut);padding:0 0 4px}header{background:var(--red);color:#fff;padding-block:22px 20px}
+.top{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(34px,7vw,52px);line-height:1;font-weight:900;font-stretch:125%}
+header p{margin-top:8px;max-width:60ch}#ich,#link{background:#fff;color:#8f0c1f;border:0}
+#kassen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+#kassen b{display:block;font-size:clamp(18px,5vw,30px);font-weight:850;line-height:1.15;font-variant-numeric:tabular-nums}
+#kassen small{font-size:13px;display:block}.bar{height:8px;background:#7d0a1a;border-radius:4px;margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--gelb)}
+#warn{background:var(--gelb);color:#241600;padding-block:10px}
+</style>
+<header><div class="w"><div class="top"><div><h1>Silvesterplan</h1><p>Raketen und Batterien gibt’s ab Dienstag, 29.12., bis Silvester.</p></div><div class="teil"><button id="ich">Wer bist du?</button><button id="link" hidden>Link teilen</button></div></div><div id="kassen"></div></div></header>
+<div id="warn" role="status" hidden><div class="w" id="warnt"></div></div>
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}nav .w{display:flex;gap:4px}
+nav button{border:0;border-radius:0;border-bottom:4px solid transparent;flex:1;max-width:180px;background:none;color:var(--ink);min-height:52px}
+nav .w button[aria-pressed=true]{background:none;border-color:var(--red);color:var(--rt)}
+main{padding-block:20px 60px}.scroll{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:-4px}.scroll button{flex:none}
+.werk{display:grid;gap:10px;margin-bottom:18px}.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#liste{border-top:2px solid var(--ink)}article{border-bottom:1px solid var(--line)}
+article.offen{background:var(--soft);margin-inline:-16px;padding-inline:16px}
+.reihe{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:38px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;min-height:60px}
+.reihe:focus-visible{outline:3px solid var(--gelb);box-shadow:0 0 0 2px var(--ink)}
+.nr{text-align:center;font-size:13px;line-height:1.15;color:var(--mut)}.nr b{display:block;font-size:22px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.bild{width:40px;height:46px;border-radius:4px;background:var(--night);display:block}.gross .bild{width:108px;height:126px;border-radius:6px}
+.zahl{background:var(--red);color:#fff;display:grid;place-content:center;font-size:17px;font-weight:850}
+.nam{font-size:17px;font-weight:750;line-height:1.2;display:block;overflow-wrap:anywhere}.preis{font-size:17px;font-weight:850;font-variant-numeric:tabular-nums;text-align:right}
+.k{font-size:14px;color:var(--mut)}.reihe .k{display:block;line-height:1.3}.zettel{display:inline-block;background:var(--gelb);color:#241600;font-size:13px;font-weight:700;line-height:1.35;padding:0 6px;border-radius:4px}
+.mehr{display:grid;gap:12px;padding:4px 0 16px;max-width:640px}.gross{display:grid;grid-template-columns:108px minmax(0,1fr);gap:14px;align-items:center}
+.gruppe{font-size:20px;font-weight:850;padding:22px 0 6px}
+.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.drei button{padding-inline:4px;font-size:15px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;background:var(--soft);border-radius:8px}.step button{padding:0;font-size:22px}
+.step span{font-size:13px;line-height:1.2}.step b{display:block;font-size:19px}
+.teil{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.teil button{font-size:14px;padding-inline:10px}
+.fuss{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.fuss a,.fuss button{min-height:44px;display:inline-flex;align-items:center;font-size:15px;font-weight:650}.fuss button{border:0;background:none;padding:0;text-decoration:underline;color:var(--rt)}
+.notiz{background:var(--soft);padding:8px 12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.leer{padding:36px 0;max-width:48ch}
+</style>
+<nav><div class="w" id="tabs"><button data-t="wahl">Auswahl</button><button data-t="kauf">Einkauf</button><button data-t="geld">Budget</button></div></nav>
+<main class="w">
+<section id="wahl"><div class="werk">
+<div class="scroll" id="laden"></div>
+<div class="zwei"><input id="such" type="search" placeholder="Artikel suchen" aria-label="Artikel suchen"><select id="sort" aria-label="Sortieren"><option value="">Wie auf der Liste</option><option value="v">Meiste Stimmen</option><option value="a">Preis aufsteigend</option><option value="b">Preis absteigend</option></select></div>
+<button class="go" id="neu">Eigenen Artikel hinzufügen</button></div>
+<p class="k" id="anz" style="margin-bottom:10px"></p><div class="spalten"><span>ZP</span><span>Artikel antippen für Video, Stimme und Anzahl</span><span>Preis</span></div><div id="liste"></div></section>
+<style>
+.shop{margin-bottom:34px}.shop header{all:unset;display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:3px solid var(--red);padding-bottom:6px}
+.zeile{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.zeile input{width:26px;min-height:26px;height:26px;margin:2px 0 0 4px;accent-color:var(--red)}.zeile select{grid-column:2/4;max-width:320px}.da strong{text-decoration:line-through}
+.leute{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;margin:18px 0 38px}.leute>div{border-top:3px solid var(--red);padding-top:12px;display:grid;gap:10px}
+label{font-size:14px;font-weight:650;display:grid;gap:4px}dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 12px}dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
+</style>
+<section id="kauf" hidden></section>
+<section id="geld" hidden><h2>Budget pro Person</h2><div class="leute" id="leute"></div><h2>Gemeinsam gekauft</h2><div id="gem" style="margin:12px 0 38px"></div><h2>Wer bekommt noch Geld?</h2><div id="aus" style="margin-top:12px"></div></section>
+</main>
+<style>
+footer{background:var(--soft);padding-block:20px 40px;font-size:14px;color:var(--mut)}footer p{max-width:75ch;margin-bottom:8px}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(460px,calc(100vw - 24px));padding:20px;max-height:90dvh;overflow:auto}dialog::backdrop{background:#120b1fcc}
+dialog form,#wer>div{display:grid;gap:12px}#toast{position:fixed;inset:auto 16px 16px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;z-index:9;max-width:480px;margin:auto}
+</style>
+<footer><div class="w"><p>EventE-Preise stammen von eurem Zettel. Preise für Aldi, Lidl und Norma laut <a href="https://www.drohnen.de/109432/feuerwerk-prospekte-2026/">Prospektübersicht auf drohnen.de</a>, Stand 27.12.2026. Im Laden kann es abweichen.</p><p>Die Himmelbilder sind Skizzen nach der Effektbeschreibung, keine Fotos. Kategorie F2 ab 18 Jahren. Schaut vorher nach, ob eure Gemeinde Verbotszonen hat.</p></div></footer>
+<dialog id="wer" aria-labelledby="werh"><div><h2 id="werh">Wer bist du?</h2><div id="werb" style="display:grid;gap:8px"></div><label id="nl" hidden>Dein Name<input id="nn" maxlength="20" autocomplete="off"></label><button id="nok" class="go" hidden>Los geht’s</button></div></dialog>
+<dialog id="start" aria-labelledby="sth"><form id="sf" style="display:grid;gap:12px"><h2 id="sth">Neuer Silvesterplan</h2><p>Trag euch drei ein. Danach schickst du den anderen den Link, sie brauchen kein Konto und keine App.</p><label>Dein Name<input id="s1" required maxlength="20" autocomplete="off"></label><label>Zweiter<input id="s2" required maxlength="20" autocomplete="off"></label><label>Dritter<input id="s3" required maxlength="20" autocomplete="off"></label><button class="go">Plan starten</button></form></dialog>
+<dialog id="ed" aria-labelledby="edh"><form id="ef"><h2 id="edh"></h2>
+<label id="lname">Name<input id="fname" maxlength="80"></label>
+<div class="zwei" id="lshop"><label>Laden<input id="fshop" list="shops" maxlength="30"></label><label>Inhalt<input id="finh" placeholder="z. B. 36 Schuss" maxlength="40"></label></div><datalist id="shops"><option>Aldi<option>Lidl<option>Norma<option>EventE<option>Netto<option>Penny<option>Kaufland<option>Rewe<option>Edeka</datalist>
+<label>Preis in €<input id="fpreis" inputmode="decimal"></label>
+<label>Videolink<input id="fvid" type="url" placeholder="https://…"></label>
+<label>Notiz, damit ihr euch erinnert<textarea id="fnote" rows="3" maxlength="500"></textarea></label>
+<p id="ferr" role="alert" hidden></p>
+<div class="zwei"><button type="button" id="fx">Abbrechen</button><button class="go">Speichern</button></div><button type="button" id="fdel">Artikel löschen</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+// Zeilen: id | Name | Hersteller | Inhalt | Preis | Extras (JSON)
+// Extras: m = Markierung auf dem Zettel, v = Video, d = Effekt, s = [Skizze, Farben...], t = Zusatz
+const YT='https://www.youtube.com/watch?v=';
+const KATALOG={
+'EventE':`e1|Lowrider|Xplode|9 Schuss|4|{"d":"Goldene Brokat-Buketts mit grünen Spitzen.","s":["weide","#f3b63f","#4fdc74"]}
+e2|Proton|Xplode|9 Schuss|4
+e3|Bull Fighter|Fire Event|7 Schuss|4
+e4|Blondie|Lesli|10 Schuss|5
+e6|Tricky Trick|Lesli|9 Schuss|7|{"m":"x","v":"m5Q7VOsBpCA","d":"Blutrote und giftgrüne Sterne, darüber eine Knisterwolke.","s":["bukett","#ff3b3b","#7dff4a"]}
+e7|4-Schlag Inferno|Röder|1 Schuss|10|{"m":"x","v":"6D_a-DkmILw","d":"Vier Titansalute gleichzeitig: ein einziger, richtig fetter Schlag.","s":["salut","#ffffff","#ffe9b0"]}
+e8|Temple Light|Xplode|30 Schuss|10|{"m":"x","v":"IHUnFfUXy5k"}
+e9|Coloured Crossette|Xplode|16 Schuss|10|{"v":"gslvogn_8FE&t=103s","d":"Bunte Sterne steigen auf und teilen sich kreuzförmig.","s":["cross","#4fc3ff","#ff4f7b","#ffe14a"]}
+e10|Red Crossette|Xplode|16 Schuss|10|{"v":"gslvogn_8FE&t=43s","d":"Rote Sterne, die sich kreuzförmig teilen.","s":["cross","#ff3b3b"]}
+e11|Crossfire Crossette|Xplode|16 Schuss|10|{"m":"x","v":"MiBD6M5oM3Q","d":"Knisternder Aufstieg, dann knisternde Sternenbuketts. Eher leise.","s":["cross","#ffd36b","#fff3cf"]}
+e12|VR World|Lesli|24 Schuss|10
+e13|Drag Racer|Lesli|25 Schuss|10
+e14|Saturday Night|Fire Event|16 Schuss|13
+e15|Pixel Panic|Nico|13 Schuss|15
+e16|Red Tears|Nico|13 Schuss|18|{"m":"x","v":"lElIICpcH6Q","d":"Rote Leuchtspur, laute Zerlegung, roter Sternenregen. Am Ende eine 3er-Salve.","s":["weide","#ff2f3f","#ff7a6b"]}
+e17|Popping Flowers|Nico|13 Schuss|18|{"m":"x","v":"eLBjSIrt_Ao","d":"Silberne Leuchtspur, laute Zerlegung in große Knisterblumen. Am Ende eine 3er-Salve.","s":["bukett","#f4f6ff","#ffd36b"]}
+e18|Time Rain|Nico|13 Schuss|18|{"m":"x","v":"dV3e0vniKGE","d":"Silberne Blinksterne, umrahmt von lang herabziehenden Silbersternen.","s":["weide","#e9eeff","#b9c7ff"]}
+e19|Asian Warrior 3|Fire Event|34 Schuss|18
+e20|Psychobilly|Xplode|48 Schuss|19
+e21|Orange Pride|Lesli|19 Schuss|20
+e22|Surprise|Nico|24 Schuss|22
+e23|Galactic Glory|Xplode|36 Schuss|22
+e24|White Red Rebel|Lesli|30 Schuss|26|{"m":"x","v":"6Boyj4W6zaA","d":"Weiße und rote Blinksterne mit goldenen Weiden, in schnellen Salven. Rund 20 Sekunden.","s":["blink","#ffffff","#ff3b3b","#f3b63f"]}
+e25|Enemy of the State|Lesli|31 Schuss|28
+e26|Kingpin|Lesli|30 Schuss|28|{"v":"Vj4K7mqYbiU","d":"Jede Reihe ein anderer Goldeffekt.","s":["weide","#f3b63f","#ffe08a"]}
+e27|Z-Generation|Xplode|40 Schuss|30
+e28|Double Deck Red|Xplode|36 Schuss|30|{"m":"x","v":"rRJbmE-MwZ4","d":"Sechs Fächer mit je sechs Schuss: unten knisternde Feuertöpfe, oben Knisterblumen mit roten Sternen.","s":["bukett","#fff0c8","#ff3b3b"]}
+e29|Lethal Whistle|Xplode|25 Schuss|30|{"v":"AKP8-kCJ_fQ","d":"Die mit den tiefen, dröhnenden Heulern.","s":["pfeif","#ffd9a0","#ffffff"]}
+e30|Stark Spark|Xplode|25 Schuss|35|{"m":"x","v":"https://www.pyroland.de/Star-Spark-25-Schuss-Feuerwerk-Batterie","d":"Silberwirbel steigen auf und werden zu Goldweiden mit bunten Blinkern. Knisternde Schlusssalve.","s":["weide","#f3b63f","#4fc3ff"]}
+e31|Enjoy Silence|Fire Event|35 Schuss|35
+e32|Nemesis|Fire Event|69 Schuss|46
+e33|DJ Pyro|Lesli|72 Schuss|50|{"m":"x","v":"X0WUhch-F1Y","d":"Verbund: schnelle silberne Spinner und leuchtende Dahlien. 38 Sekunden.","s":["bukett","#e9eeff","#ff4fb0","#4fc3ff"]}
+e34|Super Charger|Lesli|170 Schuss|60|{"t":"Verbund"}
+e35|Dark Gold Box|Lesli|72 Schuss|65|{"t":"Verbund"}
+e36|Alcedo|Fire Event|57 Schuss|65|{"t":"Verbund"}
+e37|Midnight Legend|Lesli|200 Schuss|75|{"m":"x","v":"1LlSP9QlUuQ","d":"Verbund: schnelle Palmen, Knallsterne und funkelnde Chrysanthemen. 86 Sekunden.","s":["palme","#f3b63f","#ffffff","#a98bff"]}
+e38|La Mamba|Lesli|140 Schuss|80|{"v":"VmNE9PDu8yc","d":"Verbund: blutrote Pfingstrosen, Goldweiden, Dahlien und Blinker. 72 Sekunden.","s":["bukett","#e8102e","#f3b63f"]}
+e39|El Perro|Lesli|222 Schuss|90|{"t":"Verbund"}
+e40|El Toro|Lesli|101 Schuss|100|{"t":"Verbund"}
+e41|Roaming Panther|Lesli|144 Schuss|100|{"t":"Verbund"}
+e42|Sensation|Fire Event|207 Schuss|110|{"m":"?","v":"oNPulZmtlDE","t":"Verbund"}
+e43|Bling Bling|Fire Event|146 Schuss|180|{"t":"Verbund"}
+e44|Coco Extreme|Lesli|266 Schuss|300|{"t":"Verbund"}
+e45|Excellence|Lesli|192 Schuss|333|{"t":"Verbund"}`,
+'Aldi':`a1|Hot Rock|Weco|16 Schuss|1.99|{"t":"Nord und Süd"}
+a2|Double Power|Weco|10 Einzelschüsse|3.99|{"t":"Nord und Süd"}
+a3|Hornito|Weco|Fontänen-Batterie|3.99|{"t":"Nord und Süd"}
+a4|Poison|Weco|16 Schuss|3.99|{"t":"Nord und Süd"}
+a5|Tristan|Weco|19 Schuss|7.99|{"t":"Nord und Süd"}
+a6|Plasma Pulse|Weco|100 Schuss|12.99|{"t":"Nord und Süd"}
+a7|Rainbow Fantasy|Weco|160 Teile|12.99|{"t":"Sortiment, Nord und Süd"}
+a8|Camelot|Weco|56 Teile|19.99|{"t":"Sortiment, Nord und Süd"}
+a9|Hyperion|Weco|31 Schuss|19.99|{"t":"Nord und Süd"}
+a10|Midnight Hunter|Weco|108 Schuss|19.99|{"t":"Verbund, Nord und Süd"}
+a11|Power Circus|Weco|80 Schuss|21.99|{"t":"Nord und Süd"}
+a12|Rowdy|Weco|53 Schuss|27.99|{"t":"Nord und Süd"}
+a13|Valhalla|Weco|131 Schuss|29.99|{"t":"Verbund, Nord und Süd"}
+a14|Time Machine|Weco|158 Schuss|39.99|{"t":"Verbund, Nord und Süd"}
+a15|Sky of Diamonds|Weco|152 Schuss|79.99|{"t":"Verbund, Nord und Süd"}
+a16|Maxi Star Wunderkerzen|Weco|5 Stück|2.99|{"t":"nur Süd"}
+a17|Beast|Weco|16 Schuss|2.99|{"t":"nur Süd"}
+a18|Colour Beast|Weco|80 Sekunden|3.99|{"t":"Fontäne, nur Süd"}
+a19|Schatzinsel|Weco|180 Teile|4.99|{"t":"Jugendfeuerwerk, nur Süd"}
+a20|Magma Monster / Spucki|Weco|Vulkan|6.99|{"t":"nur Süd"}
+a21|Cyborg|Weco|46 Schuss|8.99|{"t":"nur Süd"}
+a22|Parzival|Weco|72 Schuss|9.99|{"t":"nur Süd"}
+a23|Skyblaze|Weco|85 Schuss|12.99|{"t":"Fächer, nur Süd"}
+a24|Ivanhoe und Viel Glück|Weco|8 Raketen|12.99|{"t":"nur Süd"}
+a25|Wonderland|Weco|89 Schuss|16.99|{"t":"nur Süd"}
+a26|Heavy Metal Reloaded|Weco|19 Schuss|18.99|{"t":"nur Süd"}
+a27|Golden Phoenix|Weco|21 Schuss|19.99|{"t":"nur Süd"}
+a28|Nighthawk|Weco|15 Raketen|19.99|{"t":"nur Süd"}
+a29|3 Zombies|Nico|3 Bombetten|3.99|{"t":"nur Nord"}
+a30|Funkenzauber|Nico|11 Teile|4.99|{"t":"Sortiment, nur Nord"}
+a31|Kaboomer|Nico|54 Schuss|7.99|{"t":"nur Nord"}
+a32|Glitzerkiste|Nico|81 Schuss|8.99|{"t":"nur Nord"}
+a33|Rock & Howl|Nico|8 Raketen|9.99|{"t":"nur Nord"}
+a34|Golden Stardust|Nico|5 Raketen|9.99|{"t":"nur Nord"}
+a35|Big Boombastic|Weco|20 Schuss|12.99|{"t":"nur Nord"}
+a36|Kopernikus|Weco|86 Schuss|12.99|{"t":"nur Nord"}
+a37|Boss Monster|Nico|30 Schuss|16.99|{"t":"nur Nord"}
+a38|Starburst Symphony|Nico|21 Raketen|16.99|{"t":"nur Nord"}
+a39|Art of Light|Weco|17 Teile|17.99|{"t":"Leuchtsortiment, nur Nord"}
+a40|Thunderbolt|Nico|47 Schuss|19.99|{"t":"nur Nord"}
+a41|Trickster|Nico|45 Schuss|24.99|{"t":"nur Nord"}
+a42|Dragon's Breath|Nico|160 Schuss|49.99|{"t":"Verbund, nur Nord"}
+a43|High Performance|Weco|107 Schuss|54.99|{"t":"Verbund, nur Nord"}`,
+'Lidl':`l1|Big Bang|Weco|16 Schuss|1.99
+l2|Discovery|Weco|16 Schuss|2.99
+l3|Flash Bang|Weco|10 Knallbombetten|3.99|{"t":"2,99 € je Set ab 3 Sets mit Lidl Plus"}
+l4|Double Crusher|Nico|10 Bombenrohre|3.99
+l5|Beast Shots|Nico|4 Bombenrohre|3.99
+l6|Laser|Weco|70 Sekunden|3.99|{"t":"Fontäne"}
+l7|Snap & Sparkle|Nico|90 Effekte|4.99|{"t":"Sortiment"}
+l8|Kracherinferno|Weco|150 Teile|4.99|{"t":"Knallersortiment"}
+l9|Yin oder Yang|Weco|45 Sekunden|4.99|{"t":"Fontäne"}
+l10|Flashback|Weco|100 Schuss|5.99
+l11|Premium-Vulkan|Weco|50 Sekunden|6.99|{"t":"vier Sorten"}
+l12|Leuchtspektakel|Weco|9 Teile|6.99|{"t":"Leuchtsortiment"}
+l13|Double Feature|Weco|4 Teile|7.99|{"t":"Fontänen"}
+l14|Matrix|Weco|54 Schuss|7.99|{"t":"Fächer"}
+l15|Super Sonic|Weco|200 Teile|8.88|{"t":"Sortiment"}
+l16|Pink Pirate|Albert|12 Schuss|9.99
+l17|Magic Box|Weco|50 Teile|9.99|{"t":"Leuchtsortiment"}
+l18|Gold-Vulkan|Weco|55 Sekunden|9.99|{"t":"Fontäne"}
+l19|Jokers Inferno|Nico|25 Schuss|9.99
+l20|Black Moon Burn|Nico|66 Schuss|11.99|{"t":"9,99 € mit Lidl Plus"}
+l21|Stormy Flash|Weco|13 Schuss|12.99|{"t":"Wirbel"}
+l22|Phantoms and Ghosts|Nico|11 Raketen|13.99
+l23|The New Beastmaster|Weco|18 Schuss|17.99|{"t":"14,99 € mit Lidl Plus"}
+l24|Fire & Ice|Weco|48 Schuss|17.99|{"t":"Blinker"}
+l25|Daredevil|Weco|31 Schuss|17.99|{"t":"Knister-Fächer"}
+l26|Argento Ballerino|Albert|18 Schuss|18.99
+l27|Deamon Drums|Weco|42 Schuss|19.99|{"t":"Fächer"}
+l28|Horizon Shaker|Nico|110 Effekte|19.99|{"t":"Fächer"}
+l29|Rainbow Sky|Weco|30 Schuss|19.99|{"t":"Fächer"}
+l30|Game Show|Weco|148 Effekte|19.99|{"t":"Verbund"}
+l31|World Champion|Weco|20 Teile|19.99|{"t":"Sortiment"}
+l32|Neon City|Albert|25 Schuss|24.99
+l33|Essence of Fire|Weco|52 Schuss|24.99|{"t":"Fächer"}
+l34|Al Dorado|Albert|24 Schuss|27.99
+l35|Heroes of Fire|Nico|27 Raketen|27.99
+l36|Magic Dance|Weco|82 Schuss|29.99|{"t":"Verbund, 24,99 € mit Lidl Plus"}
+l37|Rising Colours|Weco|93 Schuss|54.99|{"t":"Verbund, 49,99 € mit Lidl Plus"}
+l38|Neon Knight|Albert|86 Schuss|89.99|{"t":"Verbund"}`,
+'Norma':`n1|X-Tail Rockets|Nico|3 Raketen|9.99
+n2|Metal Head|Nico|9 Raketen|14.99
+n3|Rocket Paradise|Comet|20 Raketen|24.99
+n4|Shooting Stars|Nico|10 Teile|3.99
+n5|Himmelsglitzer|Nico|3 Fontänen|4.99
+n6|Götterblitz|Nico|4 Teile|4.99
+n7|Five Shots|Nico|Großkaliber|5.99
+n8|Crackling Inferno|Nico|100 Schuss|6.99
+n9|Supreme Double Shots|Nico|10 Teile|6.99
+n10|One X Three|Nico|3 Teile|6.99
+n11|Shogun Strike|Nico|10 Teile|6.99
+n12|Sky Pirates|Nico|104 Schuss|9.99
+n13|Planet Pyro|Nico|54 Schuss|12.99
+n14|Don Krawallo|Nico|26 Schuss|14.99
+n15|Flowmotion|Nico|25 Schuss|14.99
+n16|Troll Hunter|Nico|87 Effekte|14.99
+n17|Bombastic Boom|Nico|11 Schuss|16.99
+n18|Valhalla Calling|Nico|36 Schuss|16.99
+n19|Silver Moon|Nico|25 Schuss|19.99
+n20|Hellhounds|Nico|43 Schuss|22.99
+n21|Dark Thunder|Nico|50 Schuss|24.99
+n22|Rising Fire|Nico|18 Schuss|24.99
+n23|Dahlia Symphony|Nico|20 Schuss|29.99
+n24|Sumo Games|Lesli|100 Schuss|29.99
+n25|Nitro Drive|Nico|126 Schuss|39.99
+n26|Fire Rider|Nico|68 Schuss|39.99
+n27|Explosion X|Nico|120 Schuss|79.99
+n28|Big Monster|Lesli|144 Schuss|99|{"t":"Verbund"}
+n29|Futuristic Salvo|Lesli|133 Schuss|99|{"t":"Verbund"}`};
+const ARTIKEL=Object.entries(KATALOG).flatMap(([shop,t])=>t.split('\n').map(z=>{
+  const [id,name,by,inh,p,x]=z.split('|');const nr=shop=='EventE'?+id.slice(1):0,zp=nr<5?nr:nr<13?nr-1:nr==13||nr>43?0:nr-2,o={id,name,by,inh,shop,nr,zp,price:+p,...(x?JSON.parse(x):{})};
+  if(o.v&&!o.v.startsWith('http'))o.v=YT+o.v;return o}));
+</script>
+<script>
+// Abgleich ohne Konto: verschlüsselter Stand über öffentliche MQTT-Vermittler.
+// Jedes Gerät hält den ganzen Plan selbst und mischt Änderungen feldweise (neueste gewinnt).
+function Abgleich(raum,melde,server=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']){
+  const te=new TextEncoder(),td=new TextDecoder(),SK='sp-plan-'+raum,hoert=[],netz=[];
+  let D={},max=0,key,topic;
+  try{D=JSON.parse(localStorage.getItem(SK))||{}}catch{}
+  const zeit=o=>{for(const d of Object.values(o))for(const f of Object.values(d))if(f[0]>max)max=f[0]};zeit(D);
+  const lager=()=>{try{localStorage.setItem(SK,JSON.stringify(D))}catch{}};
+  const sicher=o=>o&&typeof o=='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,d])=>/^(people|picks|state|extra)\/[\w-]+$/.test(k)&&d&&typeof d=='object'&&Object.entries(d).every(([f,v])=>/^[\w.]+$/.test(f)&&f!='__proto__'&&Array.isArray(v)&&Number.isFinite(v[0])));
+  const neuer=(a,b)=>!b||a[0]>b[0]||(a[0]==b[0]&&JSON.stringify(a[1])>JSON.stringify(b[1]));
+  function misch(o){let neu=false,fehlt=false;
+    for(const k in o){D[k]??={};for(const f in o[k])if(neuer(o[k][f],D[k][f])){D[k][f]=o[k][f];neu=true}}
+    for(const k in D)for(const f in D[k])if(!o[k]?.[f]||neuer(D[k][f],o[k][f]))fehlt=true;
+    zeit(o);return{neu,fehlt}}
+  const lies=k=>{const d=D[k];if(!d||d._x?.[1])return;const o={};for(const f in d)if(f!='_x'){const[a,b]=f.split('.');b?(o[a]??={})[b]=d[f][1]:o[a]=d[f][1]}return o};
+  const zeigen=c=>hoert.filter(h=>!c||h.c==c).forEach(h=>h.f({docs:Object.keys(D).filter(k=>k.startsWith(h.c+'/')&&lies(k)).map(k=>({id:k.slice(h.c.length+1),data:()=>lies(k),metadata:{}})),metadata:{fromCache:false}}));
+  async function setz(k,p){const t=max=Math.max(Date.now(),max+1);D[k]??={};for(const f in p)if(p[f]&&typeof p[f]=='object')for(const g in p[f])D[k][f+'.'+g]=[t,p[f][g]];else D[k][f]=[t,p[f]];lager();zeigen(k.split('/')[0]);sende(0)}
+
+  // --- kleinstes MQTT 3.1.1 über WebSocket
+  const len=n=>{const r=[];do{let b=n%128;n=n>>7;r.push(n?b|128:b)}while(n);return r},str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
+  const paket=(kopf,...teile)=>{const n=teile.reduce((x,t)=>x+t.length,0),l=len(n),u=new Uint8Array(1+l.length+n);u[0]=kopf;u.set(l,1);let i=1+l.length;for(const t of teile){u.set(t,i);i+=t.length}return u};
+  const status=()=>melde(netz.some(n=>n.da));
+  function leitung(url){const n={da:false,puls:0,alt:0,warte:1000};netz.push(n);
+    n.auf=()=>{if(n.ws&&n.ws.readyState<2)return;clearTimeout(n.neu);let puf=new Uint8Array(0),ws;
+      try{ws=n.ws=new WebSocket(url,'mqtt')}catch{return}
+      ws.binaryType='arraybuffer';n.alt=Date.now();
+      ws.onopen=()=>ws.send(paket(16,str('MQTT'),[4,2,0,30],str('sp'+crypto.getRandomValues(new Uint32Array(2)).join('').slice(0,18))));
+      ws.onmessage=e=>{n.alt=Date.now();const a=new Uint8Array(e.data),z=new Uint8Array(puf.length+a.length);z.set(puf);z.set(a,puf.length);puf=z;
+        for(;;){let i=1,m=1,l=0,b;do{if(i>=puf.length)return;b=puf[i++];l+=(b&127)*m;m*=128}while(b&128);if(puf.length<i+l)return;
+          const art=puf[0]>>4,q=(puf[0]>>1)&3,k=puf.slice(i,i+l);puf=puf.slice(i+l);
+          if(art==2){if(k[1])return ws.close();ws.send(paket(130,[0,1],str(topic),[0]))}
+          if(art==9){n.da=true;n.warte=1000;status();n.erst=setTimeout(()=>sende(0,n),2500)}
+          if(art==3){const o=2+(k[0]<<8|k[1])+(q?2:0);empfang(k.slice(o),n)}}};
+      ws.onclose=()=>{clearInterval(n.puls);clearTimeout(n.erst);if(n.ws!==ws)return;n.da=false;status();n.neu=setTimeout(n.auf,n.warte);n.warte=Math.min(n.warte*2,30000)};
+      clearInterval(n.puls);n.puls=setInterval(()=>{if(Date.now()-n.alt>50000)return ws.close();if(ws.readyState==1&&n.da)ws.send(new Uint8Array([192,0]))},20000)};
+    n.auf();return n}
+  async function empfang(b,n){try{if(b.length<29)return;const o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));if(!sicher(o))return;
+      const r=misch(o);if(r.neu){lager();zeigen()}
+      clearTimeout(n.erst);if(r.fehlt)n.erst=setTimeout(()=>sende(0,n),300+Math.random()*1200);
+      if(r.neu)netz.filter(x=>x!==n&&x.da).forEach(x=>{clearTimeout(x.erst);x.erst=setTimeout(()=>sende(0,x),1500+Math.random()*2500)})}catch{}}
+  let st;function sende(_,nur){if(nur)return raus([nur]);clearTimeout(st);st=setTimeout(()=>raus(netz),250)}
+  async function raus(ziele){if(!key||!Object.keys(D).length)return;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(D))));
+    for(const n of ziele)if(n.da&&n.ws.readyState==1)n.ws.send(paket(49,str(topic),iv,c))}
+  (async()=>{const h=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)));
+    topic='silvesterplan/'+[...await h('thema:'+raum)].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
+    key=await crypto.subtle.importKey('raw',await h('schluessel:'+raum),'AES-GCM',false,['encrypt','decrypt']);
+    server.forEach(leitung);const wach=()=>{if(!document.hidden)netz.forEach(n=>{if(Date.now()-n.alt>45000)n.ws?.close();n.warte=1000;n.auf()})};
+    document.addEventListener('visibilitychange',wach);addEventListener('online',wach)})().catch(()=>melde(false));
+  return{doc:k=>({set:p=>setz(k,p),update:p=>setz(k,p),delete:()=>setz(k,{_x:true}),get:async()=>({exists:!!lies(k),data:()=>lies(k)})}),
+    collection:c=>({limit:()=>({onSnapshot:f=>{const h={c,f};hoert.push(h);setTimeout(()=>zeigen(c))}})})};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const eur=n=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(n||0);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+const P=['p1','p2','p3'],STD={p1:'Person 1',p2:'Person 2',p3:'Person 3'};
+const S={people:{},picks:{},state:{},extra:{}},seen={},loaded={},pend={},busy={};
+let db=null,me=P.includes(ls('sp-me'))?ls('sp-me'):null,tab=ls('sp-tab')||'wahl',shop='Merkzettel',edit=null,tt;
+const nm=p=>S.people[p]?.name||STD[p];
+const num=x=>Number.isFinite(+x)&&+x>0?+x:0;
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)};
+const warn=t=>{$('warnt').textContent=t||'';$('warn').hidden=!t};
+
+// ---- Daten
+const all=()=>[...ARTIKEL,...Object.entries(S.extra).map(([id,x])=>({id,name:x.name,by:'',inh:x.inh||'',shop:x.shop||'Sonstiges',price:num(x.price),own:1}))];
+const ganz=a=>{const s=S.state[a.id]||{};return{...a,price:s.price!=null&&s.price!==''?num(s.price):a.price,v:s.vid||a.v,note:s.note||'',g:Math.floor(num(s.g)),who:P.filter(p=>s.who?.[p]!==false),done:!!s.done,payer:P.includes(s.payer)?s.payer:'',q:Object.fromEntries(P.map(p=>[p,Math.floor(num(S.picks[p+'_'+a.id]?.q))])),vote:Object.fromEntries(P.map(p=>[p,S.picks[p+'_'+a.id]?.v||'']))}};
+const total=a=>a.g+P.reduce((n,p)=>n+a.q[p],0);
+const anteil=(a,p)=>a.price*(a.q[p]+(a.g&&a.who.includes(p)?a.g/a.who.length:0));
+const mix=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'?mix(o[k]||{},b[k]):b[k];return o};
+function save(col,id,patch){
+  if(!db||!loaded[col]){toast('Noch keine Verbindung. Versuch es gleich nochmal.');return}
+  const k=col+'/'+id;S[col][id]=mix(S[col][id]||{},patch);pend[k]=mix(pend[k]||{},patch);draw(col,id);
+  clearTimeout(busy[k]?.t);busy[k]??={};busy[k].t=setTimeout(()=>flush(col,id,k),300)}
+async function flush(col,id,k){
+  if(busy[k].run||!pend[k])return;busy[k].run=1;const p=pend[k];
+  try{const r=db.doc(k);seen[k]?await r.update(p):await r.set(S[col][id]);seen[k]=1;if(pend[k]===p)delete pend[k]}
+  catch(e){delete pend[k];toast(e?.code=='invalid_argument'?'Nicht gespeichert. Du brauchst eine Einladung als Bearbeiter.':'Nicht gespeichert. Prüf deine Verbindung und versuch es nochmal.');
+    try{const s=await db.doc(k).get();if(s.exists)S[col][id]=s.data();else delete S[col][id];draw(col,id)}catch{}}
+  busy[k].run=0;if(pend[k])flush(col,id,k)}
+
+// ---- Skizzen
+const TAU=Math.PI*2,R=n=>n.toFixed(1);
+function sky([t,...c]){let o='';const f=i=>c[i%c.length],ln=(d,s,w=1.3)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`,dot=(x,y,r,s)=>`<circle cx="${R(x)}" cy="${R(y)}" r="${r}" fill="${s}"/>`;
+  const X=48,Y=44;
+  if(t=='bukett')for(let i=0;i<32;i++){const a=i/16*TAU,r=i<16?38:22,x=X+Math.cos(a+(i>15?.2:0))*r,y=Y+Math.sin(a+(i>15?.2:0))*r;o+=ln(`M${R(X+(x-X)*.3)} ${R(Y+(y-Y)*.3)}L${R(x)} ${R(y)}`,f(i>15?1:0),.8)+dot(x,y,2,f(i>15?1:i%2?c.length-1:0))}
+  if(t=='weide'||t=='palme')for(let i=0;i<(t=='palme'?9:17);i++){const n=t=='palme'?9:17,a=Math.PI*(1+(i+.5)/n),x=X+Math.cos(a)*42,h=Y+Math.sin(a)*28,e=t=='palme'?h+26:78+Math.sin(a)*14;o+=ln(`M${X} ${Y}Q${R(X+Math.cos(a)*30)} ${R(h-4)} ${R(x)} ${R(e)}`,f(0),t=='palme'?3:1.4)+dot(x,e,t=='palme'?2.6:1.9,f(1))}
+  if(t=='palme')for(let i=0;i<14;i++)o+=dot(X+Math.cos(i*2.4)*(20+i*1.6),Y-6+Math.sin(i*2.4)*(16+i),1.3,f(1+i%2));
+  if(t=='cross')[[26,28],[66,24],[46,60],[78,62]].forEach(([x,y],i)=>{for(let k=0;k<4;k++){const a=k/4*TAU+.78,e=[x+Math.cos(a)*15,y+Math.sin(a)*15];o+=ln(`M${x} ${y}L${R(e[0])} ${R(e[1])}`,f(i),2)+dot(e[0],e[1],2.4,f(i+1))}});
+  if(t=='salut')[[24,48],[42,34],[60,50],[76,36]].forEach(([x,y])=>{for(let k=0;k<14;k++){const a=k/14*TAU;o+=ln(`M${x} ${y}L${R(x+Math.cos(a)*(k%2?13:19))} ${R(y+Math.sin(a)*(k%2?13:19))}`,f(1),1)}o+=dot(x,y,8,f(0))});
+  if(t=='blink')for(let i=0;i<60;i++){const a=i*2.4,r=5.3*Math.sqrt(i+1);o+=dot(X+Math.cos(a)*r,Y+Math.sin(a)*r,i%3?1.6:2.6,f(i))}
+  if(t=='pfeif')for(let i=0;i<5;i++){let d=`M${48+(i-2)*4} 112`;const sx=(i-2)*16;for(let k=1;k<=12;k++)d+=`L${R(48+(i-2)*4+sx*k/12+Math.sin(k*1.9+i)*4)} ${R(112-k*(7.6-Math.abs(i-2)*.7))}`;o+=ln(d,f(i),1.8);const y=112-12*(7.6-Math.abs(i-2)*.7);o+=dot(48+(i-2)*4+sx,y,3.4,f(1))}
+  if(!/pfeif|blink/.test(t))o=ln(`M48 112L${X} ${Y+12}`,'#8a7a9c',.9)+o;
+  return `<svg class="bild" viewBox="0 0 96 112" role="img" aria-label="Skizze des Effekts">${o}</svg>`}
+const offen=new Set();
+
+// ---- Karte
+const VT={ja:'Will ich',mal:'Vielleicht',nein:'Nein'};
+const step=(k,n,l,sub)=>`<div class="step"><button data-a="${k}-" aria-label="${l}: eins weniger">−</button><span><b>${n}</b>${sub||l}</span><button data-a="${k}+" aria-label="${l}: eins mehr">+</button></div>`;
+function karte(r){const a=ganz(r),i=me||'p1',vs=P.filter(p=>p!=me&&a.vote[p]).map(p=>nm(p)+': '+(VT[a.vote[p]]||'')).concat(P.filter(p=>p!=me&&a.q[p]).map(p=>nm(p)+' nimmt '+a.q[p]));
+  const url=/^https:\/\//.test(a.v||'')?a.v:'';
+  const m=a.inh.match(/^\d+/),auf=offen.has(a.id),st=P.filter(p=>a.vote[p]=='ja').map(nm),wieviel=wer(a);
+  const kl=a.s?sky(a.s):`<span class="bild zahl">${m?esc(m[0]):''}</span>`;
+  return `<button class="reihe" data-a="o" aria-expanded="${auf}"><span class="nr">${a.nr?`<b>${a.zp||'–'}</b>Nr. ${a.nr}`:''}</span>${kl}<span><span class="nam">${esc(a.name)}</span><span class="k">${esc([a.nr?'':a.shop,a.by,a.inh].filter(Boolean).join(', '))}</span>${a.m?`<span class="zettel">${a.m=='x'?'Markiert':'Eventuell'}</span>`:''}${wieviel?`<span class="k"><b>${esc(wieviel)}</b></span>`:''}${st.length?`<span class="k">${esc(st.join(', '))} ${st.length>1?'wollen':'will'} das</span>`:''}</span><span class="preis">${eur(a.price)}</span></button>
+${auf?`<div class="mehr">${a.s?`<div class="gross">${sky(a.s)}<p>${esc(a.d)}</p></div>`:''}${a.t?`<p class="k">${esc(a.t)}</p>`:''}${a.note?`<p class="notiz">${esc(a.note)}</p>`:''}
+<div class="drei">${Object.keys(VT).map(v=>`<button data-a="v" data-v="${v}" aria-pressed="${!!me&&a.vote[i]==v}">${VT[v]}</button>`).join('')}</div>${vs.length?`<p class="k">${esc(vs.join(' · '))}</p>`:''}
+<div class="zwei">${step('q',me?a.q[i]:0,'für mich')}${step('g',a.g,'gemeinsam',a.g?eur(a.price*a.g/a.who.length)+' pro Kopf':'')}</div>
+${a.g?`<div class="teil"><span class="k">Geteilt von</span>${P.map(p=>`<button data-a="w" data-v="${p}" aria-pressed="${a.who.includes(p)}">${esc(nm(p))}</button>`).join('')}</div>`:''}
+<div class="fuss"><a href="${esc(url||'https://www.youtube.com/results?search_query='+encodeURIComponent([a.by,a.name,'Feuerwerk'].filter(Boolean).join(' ')))}" target="_blank" rel="noopener">${url?'Video ansehen':'Auf YouTube suchen'}</a><button data-a="e">${a.note?'Bearbeiten':'Notiz oder Link'}</button></div></div>`:''}`}
+const pts=a=>P.reduce((n,p)=>n+({ja:2,mal:1,nein:-1}[a.vote[p]]||0),0)+(a.m=='x'?.5:a.m?.2:0)+total(a);
+const merk=a=>a.m||a.own||total(a)||P.some(p=>a.vote[p]=='ja'||a.vote[p]=='mal');
+function liste(){const A=all().map(ganz),L=['Merkzettel','Alle',...new Set(A.map(a=>a.shop))];if(!L.includes(shop))shop='Merkzettel';
+  $('laden').innerHTML=L.map(s=>`<button data-s="${esc(s)}" aria-pressed="${s==shop}">${esc(s)}</button>`).join('');
+  const q=$('such').value.trim().toLowerCase(),o=$('sort').value;
+  A.sort((x,y)=>L.indexOf(x.shop)-L.indexOf(y.shop));let r=A.filter(a=>q?(a.name+' '+a.by+' '+a.shop).toLowerCase().includes(q):shop=='Alle'||(shop=='Merkzettel'?merk(a):a.shop==shop));
+  if(o)r.sort((x,y)=>o=='v'?pts(y)-pts(x):o=='a'?x.price-y.price:y.price-x.price);
+  $('anz').textContent=r.length+(r.length==1?' Artikel':' Artikel')+(q?' in allen Läden gefunden':shop=='Merkzettel'?' auf dem Merkzettel: eure Markierungen und alles, was einer von euch gut findet':'');
+  $('liste').innerHTML=r.map((a,i)=>`${!o&&(shop=='Merkzettel'||shop=='Alle'||q)&&a.shop!=r[i-1]?.shop?`<h2 class="gruppe">${esc(a.shop)}</h2>`:''}<article class="${offen.has(a.id)?'offen':''}" data-id="${esc(a.id)}">${karte(a)}</article>`).join('')||'<p class="leer">Nichts gefunden. Du kannst den Artikel oben selbst hinzufügen.</p>'}
+function eine(id){const el=$('liste').querySelector(`[data-id="${CSS.escape(id)}"]`),a=all().find(x=>x.id==id);if(!a||!el)return liste();
+  const f=el.contains(document.activeElement)?document.activeElement.dataset:null;el.className=offen.has(id)?'offen':'';el.innerHTML=karte(a);
+  if(f?.a)el.querySelector(`[data-a="${f.a}"]${f.v?`[data-v="${f.v}"]`:''}`)?.focus({preventScroll:true})}
+
+// ---- Kassen, Einkauf, Budget
+function kassen(){const A=all().map(ganz);
+  $('kassen').innerHTML=P.map(p=>{const s=A.reduce((n,a)=>n+anteil(a,p),0),b=num(S.people[p]?.budget);return `<div><small>${esc(nm(p))}</small><b>${eur(s)}</b><div class="bar"><i style="width:${b?Math.min(100,s/b*100):0}%"></i></div><small>${b?(s>b?eur(s-b)+' drüber':'noch '+eur(b-s)):'kein Budget'}</small></div>`}).join('');
+  $('ich').textContent=me?'Du bist '+nm(me):'Wer bist du?';
+  const G=A.filter(total);
+  $('kauf').innerHTML=G.length?`<button id="kopie" class="go" style="margin-bottom:20px">Liste kopieren</button>`+[...new Set(G.map(a=>a.shop))].map(s=>{const g=G.filter(a=>a.shop==s);return `<div class="shop"><header><h2>${esc(s)}</h2><b>${eur(g.reduce((n,a)=>n+a.price*total(a),0))}</b></header>${g.map(a=>`<div class="zeile ${a.done?'da':''}"><input type="checkbox" data-d="${esc(a.id)}" id="d-${esc(a.id)}" ${a.done?'checked':''} aria-label="${esc(a.name)} gekauft"><div><strong>${total(a)} × ${esc(a.name)}</strong><p class="k">${esc(wer(a))}</p></div><b>${eur(a.price*total(a))}</b><select data-z="${esc(a.id)}" aria-label="Wer bezahlt ${esc(a.name)}?"><option value="">Wer hat bezahlt?</option>${P.map(p=>`<option value="${p}" ${a.payer==p?'selected':''}>${esc(nm(p))} hat bezahlt</option>`).join('')}</select></div>`).join('')}</div>`}).join('')
+   :'<div class="leer"><h2>Noch nichts im Korb</h2><p style="margin-top:8px">Tippt in der Auswahl auf Plus bei „für mich“ oder „gemeinsam“. Dann steht hier die Liste nach Läden sortiert.</p></div>';
+  const g=G.filter(a=>a.g);
+  $('gem').innerHTML=g.map(a=>`<div class="li"><span><strong>${a.g} × ${esc(a.name)}</strong><br><span class="k">${esc(a.who.map(nm).join(', '))}, je ${eur(a.price*a.g/a.who.length)}</span></span><b>${eur(a.price*a.g)}</b></div>`).join('')||'<p class="k">Noch nichts. Teure Sachen könnt ihr in der Auswahl über „gemeinsam“ teilen.</p>';
+  const bal=Object.fromEntries(P.map(p=>[p,0]));G.filter(a=>a.payer).forEach(a=>{bal[a.payer]+=a.price*total(a);P.forEach(p=>bal[p]-=anteil(a,p))});
+  const T=[];for(let k=0;k<4;k++){const h=P.reduce((x,y)=>bal[y]>bal[x]?y:x),l=P.reduce((x,y)=>bal[y]<bal[x]?y:x),m=Math.min(bal[h],-bal[l]);if(m<.01)break;bal[h]-=m;bal[l]+=m;T.push(`<div class="li"><span>${esc(nm(l))} gibt ${esc(nm(h))}</span><b>${eur(m)}</b></div>`)}
+  $('aus').innerHTML=T.join('')||`<p class="k">${G.some(a=>a.payer)?'Alles ausgeglichen.':'Sobald ihr im Einkauf eintragt, wer bezahlt hat, steht hier, wer wem was schuldet.'}</p>`;
+  P.forEach(p=>{const e=A.reduce((n,a)=>n+a.price*a.q[p],0),s=A.reduce((n,a)=>n+anteil(a,p),0),b=num(S.people[p]?.budget);
+    for(const [k,v] of [['n',nm(p)],['b',b||'']]){const x=$(k+p);if(x!==document.activeElement)x.value=String(v).replace('.',',')}
+    $('s'+p).innerHTML=`<dt>Eigene Sachen</dt><dd>${eur(e)}</dd><dt>Anteil gemeinsam</dt><dd>${eur(s-e)}</dd><dt>Zusammen</dt><dd>${eur(s)}</dd>${b?`<dt>${s>b?'Über Budget':'Noch frei'}</dt><dd>${eur(Math.abs(b-s))}</dd>`:''}`})}
+function wer(a){return [...P.filter(p=>a.q[p]).map(p=>`${nm(p)} ${a.q[p]}`),...(a.g?[`gemeinsam ${a.g} (${a.who.map(nm).join(', ')})`]:[])].join(' · ')}
+$('leute').innerHTML=P.map(p=>`<div><label>Name<input id="n${p}" data-n="${p}" maxlength="20" autocomplete="off"></label><label>Budget in €<input id="b${p}" data-b="${p}" inputmode="decimal" placeholder="z. B. 100"></label><dl id="s${p}"></dl></div>`).join('');
+const draw=(col,id)=>{if(col=='state')eine(id);else if(col=='picks')eine(id.slice(3));else liste();kassen()};
+const zeig=()=>{if(!['wahl','kauf','geld'].includes(tab))tab='wahl';for(const b of $('tabs').children){b.setAttribute('aria-pressed',b.dataset.t==tab);$(b.dataset.t).hidden=b.dataset.t!=tab}};
+const zahl=s=>{s=String(s).replace(/[€\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return s===''?'':+s};
+
+// ---- Bedienung
+let danach=null,neuP='p1';
+const werMalen=()=>{$('werb').innerHTML=P.map(p=>`<button data-p="${p}" aria-pressed="${p==me}">${S.people[p]?.name?esc(nm(p)):'Neuer Name'}</button>`).join('')};
+function wersein(f){danach=f||null;$('nl').hidden=$('nok').hidden=true;werMalen();$('wer').showModal()}
+function bin(p){me=p;ls('sp-me',p);$('wer').close();liste();kassen();const f=danach;danach=null;f?.()}
+$('werb').onclick=e=>{const p=e.target.dataset.p;if(!p)return;if(!S.people[p]?.name){neuP=p;$('nl').hidden=$('nok').hidden=false;$('nn').focus()}else bin(p)};
+$('nok').onclick=()=>{const n=$('nn').value.trim();if(!n)return $('nn').focus();save('people',neuP,{name:n});bin(neuP)};
+$('ich').onclick=()=>wersein();
+$('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;ls('sp-tab',tab);zeig()}};
+$('laden').onclick=e=>{if(e.target.dataset.s){shop=e.target.dataset.s;$('such').value='';liste()}};
+$('such').oninput=liste;$('sort').onchange=liste;
+function tu(id,k,v){const a=ganz(all().find(x=>x.id==id));
+  if(k=='o'){offen.has(id)?offen.delete(id):offen.add(id);return eine(id)}
+  if(k=='e')return oeffne(a);
+  if(!me)return wersein(()=>tu(id,k,v));
+  if(k=='v')save('picks',me+'_'+id,{v:a.vote[me]==v?'':v});
+  if(k[0]=='q')save('picks',me+'_'+id,{q:Math.max(0,a.q[me]+(k[1]=='+'?1:-1))});
+  if(k[0]=='g')save('state',id,{g:Math.max(0,a.g+(k[1]=='+'?1:-1))});
+  if(k=='w'){const an=a.who.includes(v);if(an&&a.who.length==1)return toast('Mindestens einer muss dabei sein.');save('state',id,{who:{[v]:!an}})}}
+$('liste').onclick=e=>{const b=e.target.closest('[data-a]');if(b)tu(b.closest('article').dataset.id,b.dataset.a,b.dataset.v)};
+$('kauf').onchange=e=>{const d=e.target.dataset;if(d.d)save('state',d.d,{done:e.target.checked});if(d.z)save('state',d.z,{payer:e.target.value})};
+$('kauf').onclick=async e=>{if(e.target.id!='kopie')return;const G=all().map(ganz).filter(total);const t=[...new Set(G.map(a=>a.shop))].map(s=>s+'\n'+G.filter(a=>a.shop==s).map(a=>`${total(a)} × ${a.name}, ${eur(a.price*total(a))} (${wer(a)})`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);toast('Liste kopiert.')}catch{toast('Kopieren hat nicht geklappt.')}};
+$('leute').onchange=e=>{const d=e.target.dataset,v=e.target.value.trim();if(d.n&&v)save('people',d.n,{name:v});if(d.b){const n=zahl(v);if(n===''||n>=0)save('people',d.b,{budget:n||0});else{toast('Bitte eine Zahl eingeben.')}}};
+function oeffne(a){edit=a||null;const neu=!a;$('edh').textContent=neu?'Neuer Artikel':a.name;$('lname').hidden=$('lshop').hidden=!(neu||a.own);$('fdel').hidden=neu||!a.own;$('ferr').hidden=true;
+  $('fname').value=a?.name||'';$('fshop').value=a?.shop||(['Merkzettel','Alle'].includes(shop)?'':shop);$('finh').value=a?.inh||'';$('fpreis').value=a?String(a.price).replace('.',','):'';$('fvid').value=a?.v||'';$('fnote').value=a?.note||'';$('ed').showModal()}
+$('neu').onclick=()=>oeffne();$('fx').onclick=()=>$('ed').close();
+$('ef').onsubmit=e=>{e.preventDefault();const f=t=>{$('ferr').textContent=t;$('ferr').hidden=false};
+  if(!db||!loaded.state||!loaded.extra)return f('Noch keine Verbindung. Versuch es gleich nochmal.');
+  const pr=zahl($('fpreis').value),name=$('fname').value.trim(),vid=$('fvid').value.trim(),own=!edit||edit.own;
+  if(own&&!name)return f('Bitte einen Namen eintragen.');if(pr===''||!(pr>=0))return f('Bitte einen Preis eintragen, z. B. 12,99.');if(vid&&!/^https:\/\//.test(vid))return f('Der Link muss mit https:// anfangen.');
+  const id=edit?.id||'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(own)save('extra',id,{name,shop:$('fshop').value.trim()||'Sonstiges',inh:$('finh').value.trim(),price:pr});
+  const p={note:$('fnote').value.trim()};if(!own&&pr!==edit.price)p.price=pr;if(vid!==(edit?.v||''))p.vid=vid;if(!edit||Object.keys(p).length>1||p.note!==edit.note)save('state',id,p);
+  $('ed').close();liste()};
+$('fdel').onclick=async()=>{const b=$('fdel');if(b.dataset.s!='1'){b.dataset.s='1';b.textContent='Wirklich für alle löschen?';return}const id=edit.id;$('ed').close();try{await db.doc('extra/'+id).delete();delete S.extra[id];liste();kassen()}catch{toast('Löschen hat nicht geklappt.')}};
+$('ed').onclose=()=>{$('fdel').dataset.s='';$('fdel').textContent='Artikel löschen'};
+
+zeig();liste();kassen();
+(async()=>{
+  const zu='Hier kannst du gerade nur anschauen. Zum Mitmachen in Claude anmelden und als Bearbeiter einladen lassen.';
+  const to=setTimeout(()=>warn('Die gemeinsamen Daten laden noch.'),10000);
+  if(window.claude)try{db=await window.claude.use('db')}catch{}
+  else{const lesen=()=>location.hash.match(/^#r=([\w-]{20,60})$/)?.[1];let raum=lesen()||ls('sp-raum'),namen=null;
+    if(!raum){clearTimeout(to);$('start').oncancel=e=>e.preventDefault();$('start').showModal();
+      await new Promise(ok=>$('sf').onsubmit=e=>{e.preventDefault();namen=[1,2,3].map(i=>$('s'+i).value.trim());if(namen.every(Boolean)){$('start').close();ok()}});
+      raum=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g,'-').replace(/\//g,'_')}
+    if(ls('sp-raum')!==raum&&!namen){me=null;ls('sp-me','')}
+    ls('sp-raum',raum);history.replaceState(null,'','#r='+raum);addEventListener('hashchange',()=>{if(lesen()&&lesen()!==raum)location.reload()});
+    let aus=setTimeout(()=>warn(offline),9000);const offline='Gerade keine Verbindung. Deine Änderungen bleiben auf dem Handy und werden nachgetragen.';
+    db=Abgleich(raum,da=>{clearTimeout(aus);if(da)warn('');else aus=setTimeout(()=>warn(offline),6000)},window.SP_SERVER);
+    if(namen){for(let i=0;i<3;i++)await db.doc('people/p'+(i+1)).set({name:namen[i]});me='p1';ls('sp-me',me)}
+    $('link').hidden=false;$('link').onclick=async()=>{const url=location.href;try{if(navigator.share)await navigator.share({title:'Silvesterplan',text:'Unser Silvesterplan',url});else{await navigator.clipboard.writeText(url);toast('Link kopiert. Wer ihn hat, kann mitplanen.')}}catch(e){if(e.name!='AbortError')toast('Kopier den Link oben aus der Adresszeile.')}}}
+  if(!db){clearTimeout(to);return warn(zu)}
+  const cols=Object.keys(S);
+  for(const c of cols)db.collection(c).limit(1000).onSnapshot(s=>{
+    const n={};s.docs.forEach(d=>{n[d.id]=d.data();if(!d.metadata.hasPendingWrites)seen[c+'/'+d.id]=1});
+    for(const k in pend)if(k.startsWith(c+'/')){const id=k.slice(c.length+1);n[id]=mix(n[id]||{},pend[k])}
+    const old=S[c];S[c]=n;if(!s.metadata.fromCache)loaded[c]=1;
+    const ch=[...new Set([...Object.keys(old),...Object.keys(n)])].filter(i=>JSON.stringify(old[i])!==JSON.stringify(n[i]));
+    if(ch.length>3||c=='extra'||c=='people'){if(ch.length)liste()}else ch.forEach(i=>eine(c=='picks'?i.slice(3):i));
+    if(ch.length)kassen();if(c=='people'&&$('wer').open)werMalen();
+    if(cols.every(x=>loaded[x])){clearTimeout(to);if(window.claude)warn('');if(!me&&!window.claude&&!$('wer').open)wersein()}
+  },()=>{clearTimeout(to);warn('Verbindung verloren. Lad die Seite neu, bevor du weiter planst.')});
+  if(window.claude)try{const u=await window.claude.use('user');if(u&&await u.can('data.write')===false)warn(zu)}catch{}
+})();
+}
+</script></body></html>
